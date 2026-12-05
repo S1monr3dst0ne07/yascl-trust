@@ -3,14 +3,9 @@
 // does not contain any syntax errors.
 // hence the token stream can just be
 // a list of char*.
-
-typedef struct
-{
-	char** items;
-	size_t count;
-	size_t capacity;
-} stream_t;
-
+char*  lex_tokens[100000];
+size_t lex_index = 0;
+size_t lex_limit = 0;
 
 enum ct
 {
@@ -22,9 +17,7 @@ enum ct
 	CT_SQ,
 	CT_FMT,
 	CT_SYM,
-};
-
-enum ct lex_get(char c)
+} lex_get(char c)
 {
 	if (isdigit(c) || isalpha(c))
 		return CT_IDEN;
@@ -56,11 +49,10 @@ enum ct lex_get(char c)
 }
 
 
-
-stream_t lex_tokenize(const char* path)
+void lex_tokenize(const char* path)
 {
 	FILE* fd = fopen(path, "r");
-	stream_t stream = {0};
+	printf("using: %s\n", path);
 
 	bool state_comment = false;
 	bool state_string  = false;
@@ -85,7 +77,7 @@ stream_t lex_tokenize(const char* path)
 		if (trans && unlock)
 		{
 			if (last != CT_NONE && last != CT_FMT)
-				da_append(&stream, strdup(buffer));
+				lex_tokens[lex_limit++] = strdup(buffer);
 			iter = buffer;
 		}
 
@@ -101,11 +93,38 @@ stream_t lex_tokenize(const char* path)
 		*iter   = '\0';
 		last = curr;
 	}
+}
 
-	return stream;
+void lex_tok_dir(const char* path)
+{
+	DIR* dir = opendir(path);
+	struct dirent* entry;
+
+	char subpath[4096];
+
+	while ((entry = readdir(dir)) != NULL)
+	{
+		if (strcmp(entry->d_name, "." ) == 0) continue;
+		if (strcmp(entry->d_name, "..") == 0) continue;
+
+		char*  name = entry->d_name;
+		size_t len  = strlen(name);
+		snprintf(subpath, sizeof(subpath), "%s/%s", path, name);
+		
+		bool is_src_file = len > 4 && strcmp(name + len - 4, ".yap") == 0;
+		if  (is_src_file) lex_tokenize(subpath);
+		else              lex_tok_dir (subpath);
+	}
+	closedir(dir);
 }
 
 
-
+bool  lex_has () { return lex_tokens[lex_index] != NULL; }
+char* lex_pop () { return lex_tokens[lex_index++];       }
+char* lex_peek() { return lex_tokens[lex_index];         }
+void  lex_expect(char* ref)
+{
+	assert(strcmp(ref, lex_pop()) == 0);
+}
 
 

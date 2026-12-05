@@ -7,21 +7,22 @@
 #include <ctype.h>
 #include <string.h>
 #include <unistd.h>
+#include <assert.h>
+#include <dirent.h>
 
 #include "common.c"
 #include "lex.c"
+//#include "ast/prog.c"
 
 
 int main(void)
 {
 	chdir("yascl/");
-	stream_t stream = lex_tokenize("src/main.yap");
+	lex_tok_dir("src");
+	//prog_parse(stream, ctx);
 
-	printf("%d\n", stream.count);
-	for (int i = 0; i < stream.count; i++)
-	{
-		printf("%s\n", stream.items[i]);
-	}
+	for (int i = 0; i < lex_limit; i++)
+		printf("%s\n", lex_tokens[i]);
 
 	return 0;
 }
