@@ -79,7 +79,7 @@ stream_t lex_tokenize(const char* path)
 		state_string ^= (last == CT_DQ);
 		state_char   ^= (last == CT_SQ);
 
-		bool trans  = (curr != last) | (last == CT_PAR);
+		bool trans  = (curr != last) || (last == CT_PAR);
 		bool unlock = !state_comment && !state_string && !state_char;
 
 		if (trans && unlock)
@@ -89,7 +89,7 @@ stream_t lex_tokenize(const char* path)
 			iter = buffer;
 		}
 
-		if (c == '\n' && !state_comment)
+		if (c == '\n' && state_comment)
 		{
 			iter = buffer;
 			state_comment = false;
@@ -97,12 +97,8 @@ stream_t lex_tokenize(const char* path)
 			state_char    = false;
 		}
 
-		if (curr != CT_SQ && curr != CT_DQ)
-		{
-			*iter++ = c;
-			*iter   = '\0';
-		}
-
+		*iter++ = c;
+		*iter   = '\0';
 		last = curr;
 	}
 

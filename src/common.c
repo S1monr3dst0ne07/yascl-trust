@@ -4,7 +4,8 @@
 char* strdup(const char* src)
 {
 	size_t len = strlen(src);
-	char* dst = malloc(len);
+	char* dst = malloc(len+1);
+	dst[len] = '\0';
 	memcpy(dst, src, len);
 	return dst;
 }
