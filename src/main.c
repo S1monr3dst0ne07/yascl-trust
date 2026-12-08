@@ -11,18 +11,17 @@
 #include <dirent.h>
 
 #include "common.c"
+#include "da.c"
 #include "lex.c"
-//#include "ast/prog.c"
-
+#include "ast.c"
+#include "ctx.c"
+#include "parse.c"
 
 int main(void)
 {
 	chdir("yascl/");
 	lex_tok_dir("src");
-	//prog_parse(stream, ctx);
-
-	for (int i = 0; i < lex_limit; i++)
-		printf("%s\n", lex_tokens[i]);
+	prog_parse();
 
 	return 0;
 }

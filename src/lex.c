@@ -3,9 +3,10 @@
 // does not contain any syntax errors.
 // hence the token stream can just be
 // a list of char*.
-char*  lex_tokens[100000];
+
+da_anon_struct(char*) 
+lex_tokens;
 size_t lex_index = 0;
-size_t lex_limit = 0;
 
 enum ct
 {
@@ -77,7 +78,7 @@ void lex_tokenize(const char* path)
 		if (trans && unlock)
 		{
 			if (last != CT_NONE && last != CT_FMT)
-				lex_tokens[lex_limit++] = strdup(buffer);
+				da_append(&lex_tokens, strdup(buffer));
 			iter = buffer;
 		}
 
@@ -119,12 +120,12 @@ void lex_tok_dir(const char* path)
 }
 
 
-bool  lex_has () { return lex_tokens[lex_index] != NULL; }
-char* lex_pop () { return lex_tokens[lex_index++];       }
-char* lex_peek() { return lex_tokens[lex_index];         }
+bool  lex_has () { return lex_index < lex_tokens.count;  }
+char* lex_pop () { return lex_tokens.items[lex_index++]; }
+char* lex_peek() { return lex_tokens.items[lex_index];   }
 void  lex_expect(char* ref)
 {
-	assert(strcmp(ref, lex_pop()) == 0);
+	assert(strcmp(ref, lex_pop()) == 0 && "lex_expect");
 }
 
 
