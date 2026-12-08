@@ -21,7 +21,7 @@ int main(void)
 {
 	chdir("yascl/");
 	lex_tok_dir("src");
-	prog_parse();
+	parse_prog();
 
 	return 0;
 }

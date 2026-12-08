@@ -1,13 +1,13 @@
 
 enum leaf_kind
 {
-	NUMBER,
-	CALL,
-	META,
-	STRING,
-	ARRAY,
-	CHAR,
-	SUBEXPR,
+	LK_NUMBER,
+	LK_CALL,
+	LK_META,
+	LK_STRING,
+	LK_ARRAY,
+	LK_CHAR,
+	LK_SUBEXPR,
 };
 
 
@@ -18,37 +18,38 @@ typedef struct
 } ast_leaf_t;
 
 
-enum expr_kind
+enum expr_op
 {
-	EK_NONE,
-    EK_ADD,
-    EK_SUB,
-    EK_DOT,
-    EK_DOUBLE_DOT,
-    EK_EQUAL,
-    EK_NOT_EQUAL,
-    EK_LESSER,
-    EK_GREATER,
-    EK_MUL,
-    EK_DIV,
-    EK_AND,
-    EK_OR,
-    EK_XOR,
-    EK_SHIFT_RIGHT,
-    EK_SHIFT_LEFT,
-    EK_MODULO,
+	EO_NONE,
+    EO_ADD,
+    EO_SUB,
+    EO_DOT,
+    EO_DOUBLE_DOT,
+    EO_EQUAL,
+    EO_NOT_EQUAL,
+    EO_LESSER,
+    EO_GREATER,
+    EO_MUL,
+    EO_DIV,
+    EO_AND,
+    EO_OR,
+    EO_XOR,
+    EO_SHIFT_RIGHT,
+    EO_SHIFT_LEFT,
+    EO_MODULO,
 
-    EK_FADD,
-    EK_FSUB,
-    EK_FMUL,
-    EK_FDIV,
-    EK_FMOD,
-    EK_FLESSER,
-    EK_FGREATER,
+    EO_FADD,
+    EO_FSUB,
+    EO_FMUL,
+    EO_FDIV,
+    EO_FMOD,
+    EO_FLESSER,
+    EO_FGREATER,
 };
 typedef struct ast_expr_s
 {
-	enum expr_kind kind;
+	enum expr_op op;
+
 	       ast_leaf_t* left;
 	struct ast_expr_s* right;
 } ast_expr_t;
@@ -56,8 +57,20 @@ typedef struct ast_expr_s
 
 typedef struct
 {
-	size_t words;
-	ast_expr_t expr;
+	da_anon_struct(ast_expr_t*) elems;
+} ast_array_t;
+
+typedef struct
+{
+	char* target;
+	da_anon_struct(ast_expr_t*) params;
+} ast_call_t;
+
+
+typedef struct
+{
+	ast_expr_t* words;
+	ast_expr_t* expr;
 } ast_static_t;
 
 typedef struct
@@ -84,12 +97,12 @@ typedef struct
 
 enum stmt_kind
 {
-	STK_PUT,
-	STK_RETURN,
-	STK_LAB,
-	STK_JUMP,
-	STK_STATIC,
-	STK_INPLACE
+	SK_PUT,
+	SK_RETURN,
+	SK_LAB,
+	SK_JUMP,
+	SK_STATIC,
+	SK_INPLACE
 };
 typedef struct
 {
@@ -118,9 +131,9 @@ typedef struct
 // because the ast nodes can contain
 // dynamic arrays they have to zero
 // initialized. always.
-#define mknode(type, name)             \
-	type* name = malloc(sizeof(type)); \
-	memset(name, 0, sizeof(type));
+#define mknode(type)                   \
+	type* node = malloc(sizeof(type)); \
+	memset(node, 0, sizeof(type));
 
 
 
