@@ -274,7 +274,7 @@ ast_prog_t* parse_prog()
 			assert(false);
 	}
 
-	return node;
+	root = node;
 }
 
 

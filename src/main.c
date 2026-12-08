@@ -22,10 +22,10 @@ int main(int argc, char** argv)
 {
 	chdir("yascl/");
 	lex_tok_dir("src");
-	ast_prog_t* root = parse_prog();
+	parse_prog();
 
 	word_t params[] = {(word_t)argc, (word_t)argv};
-	eval_call(root, "main", params);
+	eval_call("main", params);
 	
 }
 

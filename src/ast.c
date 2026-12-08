@@ -135,6 +135,5 @@ typedef struct
 	type* node = malloc(sizeof(type)); \
 	memset(node, 0, sizeof(type));
 
-
-
+ast_prog_t* root;
 

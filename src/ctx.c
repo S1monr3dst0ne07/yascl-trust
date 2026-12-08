@@ -30,7 +30,7 @@ uint64_t lookup_const(char* name)
 	assert(false && "lookup_const");
 }
 
-ast_fndef_t* lookup_fn(ast_prog_t* root, char* name)
+ast_fndef_t* lookup_fn(char* name)
 {
 	for (int i = 0; i < root->fns.count; i++)
 	{
@@ -51,9 +51,32 @@ typedef struct
 typedef struct
 {
 	da_anon_struct(var_t) vars;
+
+	// program counter
+	word_t counter;
+
+	bool   need_exit;
+	word_t ret_value;
 } scope_t;
 
-var_t* var_lookup(scope_t* local, char* name)
+da_anon_struct(scope_t*) outer;
+scope_t* local;
+
+
+void scope_enter()
+{
+	da_append(&outer, local);
+
+	local = malloc(sizeof(scope_t));
+	memset(local, 0, sizeof(scope_t));
+}
+void scope_leave()
+{
+	local = outer.items[--outer.count];
+}
+
+
+var_t* var_lookup(char* name)
 {
 	for (int i = 0; i < local->vars.count; i++)
 	{
@@ -64,9 +87,9 @@ var_t* var_lookup(scope_t* local, char* name)
 	return NULL;
 }
 
-void var_write(scope_t* local, char* name, word_t value)
+void var_write(char* name, word_t value)
 {
-	var_t* v = var_lookup(local, name);
+	var_t* v = var_lookup(name);
 	if (v) v->value = value;
 	else
 		da_append(&local->vars, ((var_t) {
@@ -75,9 +98,9 @@ void var_write(scope_t* local, char* name, word_t value)
 		}));
 }
 
-word_t var_read(scope_t* local, char* name)
+word_t var_read(char* name)
 {
-	var_t* v = var_lookup(local, name);
+	var_t* v = var_lookup(name);
 	return v->value;
 }
 
