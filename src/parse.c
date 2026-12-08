@@ -25,6 +25,7 @@ ast_call_t* parse_call(char* name)
 		if (lex_peek()[0] == ',') lex_pop();
 	}
 	lex_expect(")");
+	return node;
 }
 
 
@@ -78,6 +79,7 @@ ast_leaf_t* parse_leaf()
 			break;
 	}
 	
+	return node;
 }
 
 
@@ -245,7 +247,7 @@ void parse_seq()
 
 		char iden[4096];
 		sprintf(iden, "%s::%s", name, field);
-		reg_const(strdup(iden), i++);
+		const_reg(strdup(iden), i++);
 	}
 	lex_expect("}");
 }

@@ -11,7 +11,7 @@ da_anon_struct(global_const_entry_t)
 global_consts;
 
 
-void reg_const(char* name, uint64_t value)
+void const_reg(char* name, uint64_t value)
 {
 	da_append(&global_consts, ((global_const_entry_t) {
 		.name  = name,
@@ -19,7 +19,7 @@ void reg_const(char* name, uint64_t value)
 	}));
 }
 
-uint64_t lookup_const(char* name)
+uint64_t const_read(char* name)
 {
 	for (int i = 0; i < global_consts.count; i++)
 	{
@@ -30,7 +30,7 @@ uint64_t lookup_const(char* name)
 	assert(false && "lookup_const");
 }
 
-ast_fndef_t* lookup_fn(char* name)
+ast_fndef_t* fn_lookup(char* name)
 {
 	for (int i = 0; i < root->fns.count; i++)
 	{
@@ -102,6 +102,33 @@ word_t var_read(char* name)
 {
 	var_t* v = var_lookup(name);
 	return v->value;
+}
+
+
+
+
+uint8_t* mem_core;
+size_t   mem_size;
+
+void mem_grow(size_t by)
+{
+	mem_size += by;
+	mem_core = realloc(mem_core, mem_size);
+}
+
+word_t mem_read(word_t ptr)
+{
+	if (ptr >= mem_size) 
+		mem_grow((ptr - mem_size) + 1);
+
+	return mem_core[ptr];
+}
+void mem_write(word_t ptr, word_t value)
+{
+	if (ptr >= mem_size) 
+		mem_grow((ptr - mem_size) + 1);
+
+	mem_core[ptr] = value;
 }
 
 

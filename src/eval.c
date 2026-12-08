@@ -1,11 +1,79 @@
 
 
+word_t eval_call(char* name, word_t* params);
+word_t load_expr(ast_expr_t* node);
+
+word_t load_call(ast_call_t* node)
+{
+	int param_count = node->params.count;
+	word_t* params = malloc(sizeof(word_t) * param_count);
+
+	for (int i = 0; i < param_count; i++)
+		params[i] = load_expr(node->params.items[i]);
+
+	word_t ret_value = eval_call(node->target, params);
+	free(params);
+	return ret_value;
+}
+
+word_t load_meta(char* name)
+{
+	var_t* v = var_lookup(name);
+	if (v) return v->value;
+	return const_read(name);
+}
+
+
+word_t load_leaf(ast_leaf_t* node)
+{
+	switch (node->kind)
+	{
+		case LK_NUMBER : return (uint64_t)node->value;
+		case LK_CALL   : return load_call(node->value);
+		case LK_META   : return load_meta(node->value);
+		case LK_STRING : return (uint64_t)node->value;
+		case LK_ARRAY  : return (uint64_t)node->value;
+		case LK_CHAR   : return (uint64_t)node->value;
+		case LK_SUBEXPR: return load_expr(node->value);
+	}
+}
+
+word_t load_expr(ast_expr_t* node)
+{
+	word_t left  = load_leaf(node->left);
+	if (node->op == EO_NONE)
+		return left;
+
+	word_t right = load_expr(node->right);
+	word_t ptr   = left + (right << 3);
+
+	switch (node->op)
+	{
+		case EO_ADD        : return left +  right;
+		case EO_SUB        : return left -  right;
+		case EO_DOT        : return mem_read(ptr);
+		case EO_DOUBLE_DOT : return ptr;
+		case EO_EQUAL      : return left == right;
+		case EO_NOT_EQUAL  : return left != right;
+		case EO_LESSER     : return left <  right;
+		case EO_GREATER    : return left >  right;
+		case EO_MUL        : return left *  right;
+		case EO_DIV        : return left /  right;
+		case EO_AND        : return left &  right;
+		case EO_OR         : return left |  right;
+		case EO_XOR        : return left ^  right;
+		case EO_SHIFT_RIGHT: return left >> right;
+		case EO_SHIFT_LEFT : return left << right;
+		case EO_MODULO     : return left %  right;
+	}
+}
+
+
+
 void eval_put   (ast_put_t* node) { }
 void eval_return(ast_put_t* node) { }
 void eval_jump  (ast_put_t* node) { }
 void eval_static(ast_put_t* node) { }
-void eval_expr  (ast_put_t* node) { }
-
 
 
 word_t eval_stmt(ast_stmt_t* stmt)
@@ -16,7 +84,7 @@ word_t eval_stmt(ast_stmt_t* stmt)
 		case SK_RETURN : eval_return(stmt->mesa); break;
 		case SK_JUMP   : eval_jump  (stmt->mesa); break;
 		case SK_STATIC : eval_static(stmt->mesa); break;
-		case SK_INPLACE: eval_expr  (stmt->mesa); break;
+		case SK_INPLACE: load_expr  (stmt->mesa); break;
 	}
 }
 
@@ -32,7 +100,7 @@ void eval_block(ast_block_t* body)
 word_t eval_call(char* name, word_t* params)
 {
 	scope_enter();
-	ast_fndef_t* fn = lookup_fn(name);
+	ast_fndef_t* fn = fn_lookup(name);
 
 	// populate scope with parameter locals
 	for (int i = 0; i < fn->params.count; i++)
