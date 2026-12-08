@@ -176,8 +176,6 @@ ast_stmt_t* parse_stmt()
 	char* prefix = lex_peek();
 	mknode(ast_stmt_t);
 
-	printf("\tprefix: %s\n", prefix);
-
 	/**/ if (strcmp(prefix, "put"   ) == 0) node->kind = SK_PUT;
 	else if (strcmp(prefix, "return") == 0) node->kind = SK_RETURN;
 	else if (strcmp(prefix, "lab"   ) == 0) node->kind = SK_LAB;
@@ -215,8 +213,6 @@ ast_fndef_t* parse_fndef()
 	mknode(ast_fndef_t);
 	node->name = lex_pop();
 
-	printf("fn: %s\n", node->name);
-
 	lex_expect("(");
 	while (lex_peek()[0] != ')')
 	{
@@ -237,17 +233,19 @@ void parse_seq()
 	uint64_t i = 0;
 	while (lex_peek()[0] != '}')
 	{
-		char* name = lex_pop();
+		char* field = lex_pop();
 
 		if (lex_peek()[0] == '=')
 		{
 			lex_expect("=");
 			i = atoi(lex_pop());
-			if (lex_peek()[0] == ',')
-				lex_pop();
 		}
+		if (lex_peek()[0] == ',')
+			lex_pop();
 
-		reg_const(name, i);
+		char iden[4096];
+		sprintf(iden, "%s::%s", name, field);
+		reg_const(strdup(iden), i++);
 	}
 	lex_expect("}");
 }

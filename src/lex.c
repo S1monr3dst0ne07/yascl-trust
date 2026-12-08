@@ -53,7 +53,6 @@ enum ct
 void lex_tokenize(const char* path)
 {
 	FILE* fd = fopen(path, "r");
-	printf("using: %s\n", path);
 
 	bool state_comment = false;
 	bool state_string  = false;
