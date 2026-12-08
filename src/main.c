@@ -16,14 +16,17 @@
 #include "ast.c"
 #include "ctx.c"
 #include "parse.c"
+#include "eval.c"
 
-int main(void)
+int main(int argc, char** argv)
 {
 	chdir("yascl/");
 	lex_tok_dir("src");
-	parse_prog();
+	ast_prog_t* root = parse_prog();
 
-	return 0;
+	word_t params[] = {(word_t)argc, (word_t)argv};
+	eval_call(root, "main", params);
+	
 }
 
 

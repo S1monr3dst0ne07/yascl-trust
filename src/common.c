@@ -1,5 +1,7 @@
 
 
+typedef uint64_t word_t;
+
 // yay for strdup not being in c99
 char* strdup(const char* src)
 {
