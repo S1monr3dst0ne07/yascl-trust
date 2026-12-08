@@ -263,6 +263,8 @@ void parse_seq()
 		const_reg(strdup(iden), i++);
 	}
 	lex_expect("}");
+
+	const_reg(name, i);
 }
 
 void parse_use()

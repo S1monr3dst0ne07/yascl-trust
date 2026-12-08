@@ -20,7 +20,8 @@
 
 int main(int argc, char** argv)
 {
-	mem_core = malloc(0x1000);
+	mem_size = 0x1000;
+	mem_core = malloc(mem_size);
 
 	chdir("yascl/");
 	lex_tok_dir("src");

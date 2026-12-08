@@ -1,0 +1,8 @@
+
+- fixed static parse-time eval
+- fixed static and string not putting pointer into mem_core
+
+- vaddr map mem_core so native syscalls can run
+
+
+
