@@ -38,13 +38,7 @@ enum expr_op
     EO_SHIFT_LEFT,
     EO_MODULO,
 
-    EO_FADD,
-    EO_FSUB,
-    EO_FMUL,
-    EO_FDIV,
-    EO_FMOD,
-    EO_FLESSER,
-    EO_FGREATER,
+    EO_FLOAT,
 };
 typedef struct ast_expr_s
 {

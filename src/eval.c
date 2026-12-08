@@ -69,8 +69,45 @@ word_t load_expr(ast_expr_t* node)
 }
 
 
+void store_expr(ast_expr_t* node, word_t value);
+void store_leaf(ast_leaf_t* node, word_t value)
+{
+	if (node->kind == LK_SUBEXPR)
+	{
+		store_expr(node->value, value);
+		return;
+	}
 
-void eval_put   (ast_put_t* node) { }
+	assert (node->kind == LK_META);
+	var_write(node->value, value);
+}
+
+
+void store_expr(ast_expr_t* node, word_t value)
+{
+	if (node->op == EO_NONE)
+	{
+		store_leaf(node->left, value);
+		return;
+	}
+
+	assert (node->op == EO_DOT);
+
+	word_t left  = load_leaf(node->left );
+	word_t right = load_expr(node->right);
+	word_t ptr   = left + (right << 3);
+
+	mem_write(ptr, value);
+}
+
+ast_block_t* curr_block;
+
+
+void eval_put(ast_put_t* node)
+{
+	word_t tmp = load_expr(node->src);
+	store_expr(node->dst, tmp);
+}
 void eval_return(ast_put_t* node) { }
 void eval_jump  (ast_put_t* node) { }
 void eval_static(ast_put_t* node) { }
@@ -93,7 +130,10 @@ void eval_block(ast_block_t* body)
 {
 	int counter = local->counter;
 	while (counter < body->stmts.count && !local->need_exit)
+	{
+		curr_block = body;
 		eval_stmt(body->stmts.items[counter++]);
+	}
 }
 
 

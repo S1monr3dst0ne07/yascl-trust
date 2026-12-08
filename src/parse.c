@@ -37,12 +37,13 @@ ast_leaf_t* parse_leaf()
 	char* next  = lex_peek();
 	char  first = token[0];
 
-	/**/ if (first == '\'') node->kind = LK_CHAR;
-	else if (first ==  '"') node->kind = LK_STRING;
-	else if (first ==  '(') node->kind = LK_SUBEXPR;
-	else if (first ==  '[') node->kind = LK_ARRAY;
-	else if (first ==  '0') node->kind = LK_NUMBER;
-	else if (*next ==  '(') node->kind = LK_CALL;
+	/**/ if (first ==  '\'') node->kind = LK_CHAR;
+	else if (first ==   '"') node->kind = LK_STRING;
+	else if (first ==   '(') node->kind = LK_SUBEXPR;
+	else if (first ==   '[') node->kind = LK_ARRAY;
+	else if (isdigit(first)) node->kind = LK_NUMBER;
+	else if (*next ==   '(') node->kind = LK_CALL;
+	else                    node->kind = LK_META;
 
 	#define castvoid(x) ((void*)(uint64_t)x)
 
@@ -77,6 +78,9 @@ ast_leaf_t* parse_leaf()
 			uint64_t number = strtol(token, NULL, base);
 			node->value     = castvoid(number);
 			break;
+		case LK_META:;
+			node->value = token;
+			break;
 	}
 	
 	return node;
@@ -102,6 +106,15 @@ enum expr_op parse_op()
 	else if (strcmp(op, ">>") == 0) return EO_SHIFT_RIGHT;
 	else if (strcmp(op, "<<") == 0) return EO_SHIFT_LEFT;
 	else if (strcmp(op, "%" ) == 0) return EO_MODULO;
+
+	// we don't care about these...
+	else if (strcmp(op, "~+" ) == 0) return EO_FLOAT;
+	else if (strcmp(op, "~-" ) == 0) return EO_FLOAT;
+	else if (strcmp(op, "~*" ) == 0) return EO_FLOAT;
+	else if (strcmp(op, "~/" ) == 0) return EO_FLOAT;
+	else if (strcmp(op, "~%" ) == 0) return EO_FLOAT;
+	else if (strcmp(op, "~<" ) == 0) return EO_FLOAT;
+	else if (strcmp(op, "~>" ) == 0) return EO_FLOAT;
 	
 	return EO_NONE;
 }

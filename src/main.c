@@ -24,6 +24,7 @@ int main(int argc, char** argv)
 
 	chdir("yascl/");
 	lex_tok_dir("src");
+	lex_tok_dir("lib");
 	parse_prog();
 
 	word_t params[] = {(word_t)argc, (word_t)argv};
