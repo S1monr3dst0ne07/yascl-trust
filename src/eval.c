@@ -28,8 +28,8 @@ word_t load_string(ast_leaf_t* node)
 	if (node->ptr == 0)
 	{
 		char* string = (char*)node->value;
-		size_t len = strlen(node->value);
-		char* container = malloc(len << 3);
+		size_t len = strlen(node->value) + 1;
+		char* container = calloc(len, 8);
 		for (int i = 0; i < len; i++)
 			container[i << 3] = string[i];
 		node->ptr = (word_t)container;

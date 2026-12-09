@@ -26,8 +26,10 @@ int main(int argc, char** argv)
 	mem_init(0x1000000);
 
 	chdir("yascl/");
-	lex_tok_dir("src");
 	lex_tok_dir("lib");
+	//lex_tok_dir("src");
+	lex_tokenize("prg/hello.yap");
+
 	parse_prog();
 
 	word_t params[] = {(word_t)argc, (word_t)argv};

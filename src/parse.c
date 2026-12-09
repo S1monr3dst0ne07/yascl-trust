@@ -52,8 +52,9 @@ ast_leaf_t* parse_leaf()
 			node->value = castvoid(token[1]);
 			break;
 		case LK_STRING:;
-			// terminate token
-			token[strlen(token)-1] = '\0';
+			token++;                       // cut off opening quote
+			token[strlen(token)-1] = '\0'; // cut off closing quote
+			unescape(token);
 			node->value = token;
 			break;
 		case LK_SUBEXPR:;

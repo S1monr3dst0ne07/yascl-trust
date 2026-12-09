@@ -125,16 +125,20 @@ size_t lab_lookup(char* name)
 
 uint8_t* mem_core = NULL;
 uint8_t* mem_brk  = NULL;
+uint8_t* mem_end;
 
 void mem_init(size_t size)
 {
 	mem_core = malloc(size);
 	mem_brk  = mem_core;
+	mem_end  = mem_core + size;
 }
 
 word_t mem_break(word_t addr)
 {
 	word_t word_mem_brk = (word_t)mem_brk;
+
+	assert((uint8_t*)addr < mem_end && "OUT OFF MEMORY");
 
 	if (addr == 0) return word_mem_brk;
 	mem_brk = (uint8_t*)addr;
