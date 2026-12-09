@@ -2,7 +2,8 @@
 CFLAGS := -std=c99 -pedantic-errors -g3
 
 run: build
-	./main prg/mandel-color.yap
+	#./main prg/mandel-color.yap
+	valgrind ./main
 
 debug:
 	gcc $(CFLAGS) src/main.c -o main

@@ -59,7 +59,7 @@ void lex_tokenize(const char* path)
 	bool state_char    = false;
 	enum ct last = CT_NONE;
 
-	char buffer[4096];
+	char buffer[4096] = { 0 };
 	char* iter = buffer;
 
 	char c;

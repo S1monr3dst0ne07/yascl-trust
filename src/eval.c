@@ -6,14 +6,12 @@ word_t load_expr(ast_expr_t* node);
 word_t load_call(ast_call_t* node)
 {
 	int param_count = node->params.count;
-	word_t* params = malloc(sizeof(word_t) * param_count);
+	word_t params[7] = { 0 };
 
 	for (int i = 0; i < param_count; i++)
 		params[i] = load_expr(node->params.items[i]);
 
-	word_t ret_value = eval_call(node->target, params);
-	free(params);
-	return ret_value;
+	return eval_call(node->target, params);
 }
 
 word_t load_meta(char* name)
@@ -137,6 +135,7 @@ void eval_jump(ast_jump_t* node)
 	if (!node->target_acquired)
 		node->target_counter = lab_lookup(node->target);
 
+	
 	if ((node->cond == NULL) || load_expr(node->cond))
 		local->counter = node->target_counter;
 	
@@ -144,7 +143,7 @@ void eval_jump(ast_jump_t* node)
 void eval_static(ast_static_t* node)
 {
 	if (node->ptr == 0)
-		node->ptr = (word_t)malloc(load_expr(node->words));
+		node->ptr = (word_t)malloc(load_expr(node->words) << 3);
 	store_expr(node->expr, node->ptr);
 }
 

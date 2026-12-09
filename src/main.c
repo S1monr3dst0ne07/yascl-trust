@@ -28,7 +28,7 @@ int main(int argc, char** argv)
 	chdir("yascl/");
 	lex_tok_dir("lib");
 	//lex_tok_dir("src");
-	lex_tokenize("prg/hello.yap");
+	lex_tokenize("prg/ttt.yap");
 
 	parse_prog();
 

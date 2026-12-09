@@ -166,6 +166,7 @@ ast_jump_t* parse_jump()
 	mknode(ast_jump_t);
 	lex_expect("jump");
 	node->target = lex_pop();
+	node->cond   = NULL;
 	if (lex_peek()[0] == '~')
 	{
 		lex_expect("~");
