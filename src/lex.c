@@ -4,8 +4,8 @@
 // hence the token stream can just be
 // a list of char*.
 
-da_anon_struct(char*) 
-lex_tokens;
+da_anon_struct(char*) lex_paths;
+da_anon_struct(char*) lex_tokens;
 size_t lex_index = 0;
 
 enum ct
@@ -49,10 +49,20 @@ enum ct
 	}
 }
 
+bool lex_path_done(char* name)
+{
+	for (int i = 0; i < lex_paths.count; i++)
+		if (strcmp(name, lex_paths.items[i]) == 0) return true;
+	return false;
+}
 
-void lex_tokenize(const char* path)
+void lex_tokenize(char* path)
 {
 	FILE* fd = fopen(path, "r");
+	assert(fd != NULL);
+
+	if (lex_path_done(path)) return;
+	da_append(&lex_paths, path);
 
 	bool state_comment = false;
 	bool state_string  = false;
@@ -93,31 +103,8 @@ void lex_tokenize(const char* path)
 		*iter   = '\0';
 		last = curr;
 	}
+	fclose(fd);
 }
-
-void lex_tok_dir(const char* path)
-{
-	DIR* dir = opendir(path);
-	struct dirent* entry;
-
-	char subpath[4096];
-
-	while ((entry = readdir(dir)) != NULL)
-	{
-		if (strcmp(entry->d_name, "." ) == 0) continue;
-		if (strcmp(entry->d_name, "..") == 0) continue;
-
-		char*  name = entry->d_name;
-		size_t len  = strlen(name);
-		snprintf(subpath, sizeof(subpath), "%s/%s", path, name);
-		
-		bool is_src_file = len > 4 && strcmp(name + len - 4, ".yap") == 0;
-		if  (is_src_file) lex_tokenize(subpath);
-		else              lex_tok_dir (subpath);
-	}
-	closedir(dir);
-}
-
 
 bool  lex_has () { return lex_index < lex_tokens.count;  }
 char* lex_pop () { return lex_tokens.items[lex_index++]; }

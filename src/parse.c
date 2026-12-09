@@ -27,7 +27,6 @@ ast_call_t* parse_call(char* name)
 	return node;
 }
 
-
 ast_leaf_t* parse_leaf()
 {
 	mknode(ast_leaf_t);
@@ -45,19 +44,15 @@ ast_leaf_t* parse_leaf()
 	else                     node->kind = LK_META;
 
 	#define castvoid(x) ((void*)(uint64_t)x)
-	#define unquote                                                \
-		token++;                       /* cut off opening quote */ \
-		token[strlen(token)-1] = '\0'; /* cut off closing quote */ \
-		unescape(token);
 
 	switch (node->kind)
 	{
 		case LK_CHAR:;
-			unquote
+			unquote(&token);
 			node->value = castvoid(token[0]);
 			break;
 		case LK_STRING:;
-			unquote
+			unquote(&token);
 			node->value = token;
 			break;
 		case LK_SUBEXPR:;
@@ -275,7 +270,10 @@ void parse_seq()
 void parse_use()
 {
 	lex_expect("use");
-	lex_pop();
+	char* path = lex_pop();
+	unquote(&path);
+	printf("using: %s\n", path);
+	lex_tokenize(path);
 }
 
 ast_prog_t* parse_prog()

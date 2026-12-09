@@ -29,3 +29,9 @@ void unescape(char* str)
 	*iter++ = '\0';
 }
 
+void unquote(char** token)
+{
+	(*token)++;                        // cut off opening quote
+	(*token)[strlen(*token)-1] = '\0'; // cut off closing quote
+	unescape(*token);
+}

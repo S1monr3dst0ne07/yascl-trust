@@ -26,8 +26,7 @@ int main(int argc, char** argv)
 	mem_init(0x10000000);
 
 	chdir("yascl/");
-	lex_tok_dir("lib");
-	lex_tok_dir("src");
+	lex_tokenize("src/main.yap");
 
 	parse_prog();
 

@@ -17,3 +17,4 @@
 		size_t count;         \
 		size_t capacity;      \
 	}
+
