@@ -170,9 +170,26 @@ void eval_block(ast_block_t* body)
 	}
 }
 
+word_t eval_syscall(word_t* p)
+{
+	printf("syscall: %d\n", p[0]);
+	return syscall(
+		p[0],
+		p[1],
+		p[2],
+		p[3],
+		p[4],
+		p[5],
+		p[6]
+	);
+}
 
 word_t eval_call(char* name, word_t* params)
 {
+	printf("call: %s\n", name);
+	if (strcmp(name, "syscall") == 0) 
+		return eval_syscall(params);
+
 	ast_fndef_t* fn = fn_lookup(name);
 	scope_enter(fn->body);
 
