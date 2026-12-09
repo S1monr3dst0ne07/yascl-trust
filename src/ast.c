@@ -15,6 +15,7 @@ typedef struct
 {
 	void* value;
 	word_t ptr;
+	bool armor_const;
 	enum leaf_kind kind;
 } ast_leaf_t;
 

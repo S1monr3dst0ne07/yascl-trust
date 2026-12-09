@@ -14,11 +14,17 @@ word_t load_call(ast_call_t* node)
 	return eval_call(node->target, params);
 }
 
-word_t load_meta(char* name)
+word_t load_meta(ast_leaf_t* node)
 {
+	if (node->armor_const) return node->ptr;
+
+	char* name = node->value;
 	var_t* v = var_lookup(name);
 	if (v) return v->value;
-	return const_read(name);
+
+	node->ptr         = const_read(name);
+	node->armor_const = true;
+	return node->ptr;
 }
 
 word_t load_string(ast_leaf_t* node)
@@ -50,7 +56,7 @@ word_t load_leaf(ast_leaf_t* node)
 	{
 		case LK_NUMBER : return (uint64_t)node->value;
 		case LK_CALL   : return load_call(node->value);
-		case LK_META   : return load_meta(node->value);
+		case LK_META   : return load_meta(node);
 		case LK_STRING : return load_string(node);
 		case LK_ARRAY  : return load_array (node->value);
 		case LK_CHAR   : return (uint64_t)node->value;
