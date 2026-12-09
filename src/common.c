@@ -20,11 +20,13 @@ void unescape(char* str)
 		if (c != '\\') *iter++ = c;
 		else switch (*str++)
 		{
-			case 'n' : *iter++ = '\n'; break;
-			case 'r' : *iter++ = '\r'; break;
-			case 't' : *iter++ = '\t'; break;
-			case '0' : *iter++ = '\0'; break;
-			case '\\': *iter++ = '\\'; break;
+			case 'n'  : *iter++ = '\n'; break;
+			case 'r'  : *iter++ = '\r'; break;
+			case 't'  : *iter++ = '\t'; break;
+			case '0'  : *iter++ = '\0'; break;
+			case '"'  : *iter++ = '"' ; break;
+			case '\'' : *iter++ = '\''; break;
+			case '\\' : *iter++ = '\\'; break;
 		}
 	*iter++ = '\0';
 }

@@ -272,7 +272,6 @@ void parse_use()
 	lex_expect("use");
 	char* path = lex_pop();
 	unquote(&path);
-	printf("using: %s\n", path);
 	lex_tokenize(path);
 }
 

@@ -38,11 +38,15 @@ void lex_tokenize(char* path)
 
 	if (lex_path_done(path)) return;
 	da_append(&lex_paths, path);
+	printf("meta using: %s\n", path);
 
 	bool state_comment = false;
 	bool state_string  = false;
 	bool state_char    = false;
 	enum ct last = CT_NONE;
+
+	bool last_state_escape = false;
+	bool curr_state_escape = false;
 
 	char buffer[4096] = { 0 };
 	char* iter = buffer;
@@ -52,9 +56,12 @@ void lex_tokenize(char* path)
 	{
 		enum ct curr = lex_get(c);
 
-		state_comment |= (strcmp(buffer, "//") == 0) & !state_string;
-		state_string ^= (last == CT_DQ);
-		state_char   ^= (last == CT_SQ);
+		if (!last_state_escape)
+		{
+			state_comment |= (strcmp(buffer, "//") == 0) & !state_string;
+			state_string ^= (last == CT_DQ) && !state_char;
+			state_char   ^= (last == CT_SQ) && !state_string;
+		}
 
 		bool trans  = (curr != last) || (last == CT_PAR);
 		bool unlock = !state_comment && !state_string && !state_char;
@@ -77,6 +84,9 @@ void lex_tokenize(char* path)
 		*iter++ = c;
 		*iter   = '\0';
 		last = curr;
+
+		last_state_escape = curr_state_escape;
+		curr_state_escape = (c == '\\') && !curr_state_escape;
 	}
 	fclose(fd);
 }
