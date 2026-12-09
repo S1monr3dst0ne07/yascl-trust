@@ -15,7 +15,7 @@ typedef struct
 {
 	void* value;
 	word_t ptr;
-	bool armor_const;
+	bool armor;
 	enum leaf_kind kind;
 } ast_leaf_t;
 
@@ -57,10 +57,15 @@ typedef struct
 	word_t ptr;
 } ast_array_t;
 
+struct ast_fndef_s;
 typedef struct
 {
 	char* target;
 	da_anon_struct(ast_expr_t*) params;
+
+	struct ast_fndef_s* ptr;
+	bool armor;
+	bool syscall;
 } ast_call_t;
 
 
@@ -116,7 +121,7 @@ typedef struct
 	da_anon_struct(ast_stmt_t*) stmts;
 } ast_block_t;
 
-typedef struct
+typedef struct ast_fndef_s
 {
 	char* name;
 	da_anon_struct(char*) params;

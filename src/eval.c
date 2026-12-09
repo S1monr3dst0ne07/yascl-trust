@@ -1,6 +1,7 @@
 
 
-word_t eval_call(char* name, word_t* params);
+word_t eval_call   (ast_fndef_t* name, word_t* params);
+word_t eval_syscall(                   word_t* params);
 word_t load_expr(ast_expr_t* node);
 
 word_t load_call(ast_call_t* node)
@@ -11,19 +12,25 @@ word_t load_call(ast_call_t* node)
 	for (int i = 0; i < param_count; i++)
 		params[i] = load_expr(node->params.items[i]);
 
-	return eval_call(node->target, params);
+	if (!node->armor)
+	if (strcmp(node->target, "syscall") == 0) node->syscall = true;
+	else                                      node->ptr = fn_lookup(node->target);
+
+	node->armor = true;
+
+	return node->syscall ? eval_syscall(params) : eval_call(node->ptr, params);
 }
 
 word_t load_meta(ast_leaf_t* node)
 {
-	if (node->armor_const) return node->ptr;
+	if (node->armor) return node->ptr;
 
 	char* name = node->value;
 	var_t* v = var_lookup(name);
 	if (v) return v->value;
 
-	node->ptr         = const_read(name);
-	node->armor_const = true;
+	node->ptr   = const_read(name);
+	node->armor = true;
 	return node->ptr;
 }
 
@@ -183,12 +190,8 @@ word_t eval_syscall(word_t* p)
 	return syscall(p[0],p[1],p[2],p[3],p[4],p[5],p[6]);
 }
 
-word_t eval_call(char* name, word_t* params)
+word_t eval_call(ast_fndef_t* fn, word_t* params)
 {
-	if (strcmp(name, "syscall") == 0) 
-		return eval_syscall(params);
-
-	ast_fndef_t* fn = fn_lookup(name);
 	scope_enter(fn->body);
 
 	// populate scope with parameter locals
