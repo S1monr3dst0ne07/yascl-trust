@@ -43,7 +43,7 @@ ast_leaf_t* parse_leaf()
 	else if (first ==   '[') node->kind = LK_ARRAY;
 	else if (isdigit(first)) node->kind = LK_NUMBER;
 	else if (*next ==   '(') node->kind = LK_CALL;
-	else                    node->kind = LK_META;
+	else                     node->kind = LK_META;
 
 	#define castvoid(x) ((void*)(uint64_t)x)
 
@@ -73,8 +73,8 @@ ast_leaf_t* parse_leaf()
 			{
 				/**/ if (token[1] == 'x') base = 16;
 				else if (token[1] == 'b') base = 2;
-				token += 2;
 			}
+			if (base != 10) token += 2;
 			uint64_t number = strtol(token, NULL, base);
 			node->value     = castvoid(number);
 			break;
@@ -240,6 +240,7 @@ ast_fndef_t* parse_fndef()
 	return node;
 }
 
+word_t load_expr(ast_expr_t* node);
 void parse_seq()
 {
 	lex_expect("seq");
@@ -253,7 +254,8 @@ void parse_seq()
 		if (lex_peek()[0] == '=')
 		{
 			lex_expect("=");
-			i = atoi(lex_pop());
+			ast_expr_t* expr = parse_expr();
+			i = load_expr(expr);
 		}
 		if (lex_peek()[0] == ',')
 			lex_pop();

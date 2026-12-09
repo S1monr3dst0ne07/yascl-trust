@@ -60,7 +60,7 @@ typedef struct
 } scope_t;
 
 da_anon_struct(scope_t*) outer;
-scope_t* local;
+scope_t* local = NULL;
 
 
 void scope_enter()
@@ -78,6 +78,7 @@ void scope_leave()
 
 var_t* var_lookup(char* name)
 {
+	if (local == NULL) return NULL;
 	for (int i = 0; i < local->vars.count; i++)
 	{
 		var_t* v = &local->vars.items[i];

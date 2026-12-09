@@ -28,8 +28,8 @@ int main(int argc, char** argv)
 	lex_tok_dir("lib");
 	parse_prog();
 
-	word_t params[] = {(word_t)argc, (word_t)argv};
-	eval_call("main", params);
+	//word_t params[] = {(word_t)argc, (word_t)argv};
+	//eval_call("main", params);
 	
 }
 
