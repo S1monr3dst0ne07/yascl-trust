@@ -147,7 +147,7 @@ void eval_jump(ast_jump_t* node)
 {
 	if (!node->target_acquired)
 		node->target_counter = lab_lookup(node->target);
-
+	node->target_acquired = true;
 	
 	if ((node->cond == NULL) || load_expr(node->cond))
 		local->counter = node->target_counter;
