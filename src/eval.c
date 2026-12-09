@@ -164,10 +164,9 @@ word_t eval_stmt(ast_stmt_t* stmt)
 
 void eval_block(ast_block_t* body)
 {
-	int counter = local->counter;
-	while (counter < body->stmts.count && !local->need_exit)
+	while (local->counter < body->stmts.count && !local->need_exit)
 	{
-		eval_stmt(body->stmts.items[counter++]);
+		eval_stmt(body->stmts.items[local->counter++]);
 	}
 }
 

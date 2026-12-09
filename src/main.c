@@ -28,8 +28,8 @@ int main(int argc, char** argv)
 	parse_prog();
 
 	word_t params[] = {(word_t)argc, (word_t)argv};
-	eval_call("main", params);
-	
+	word_t exit_code = eval_call("main", params);
+	printf("exited with status code: %d\n", exit_code);
 }
 
 
