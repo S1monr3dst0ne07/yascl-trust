@@ -23,12 +23,11 @@
 
 int main(int argc, char** argv)
 {
-	mem_init(0x1000000);
+	mem_init(0x10000000);
 
 	chdir("yascl/");
 	lex_tok_dir("lib");
-	//lex_tok_dir("src");
-	lex_tokenize("prg/ttt.yap");
+	lex_tok_dir("src");
 
 	parse_prog();
 

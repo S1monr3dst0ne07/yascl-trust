@@ -76,6 +76,8 @@ void scope_enter(ast_block_t* curr)
 }
 void scope_leave()
 {
+	free(local->vars.items);
+	free(local);
 	local = outer.items[--outer.count];
 }
 

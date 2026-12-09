@@ -174,7 +174,6 @@ word_t eval_syscall(word_t* p)
 	if (p[0] == __NR_brk)
 		return mem_break(p[1]);
 
-	printf("syscall: %d\n", p[0]);
 	return syscall(p[0],p[1],p[2],p[3],p[4],p[5],p[6]);
 }
 
