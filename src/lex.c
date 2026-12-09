@@ -33,12 +33,12 @@ bool lex_path_done(char* name)
 
 void lex_tokenize(char* path)
 {
-	FILE* fd = fopen(path, "r");
-	assert(fd != NULL);
-
 	if (lex_path_done(path)) return;
 	da_append(&lex_paths, path);
 	printf("meta using: %s\n", path);
+
+	FILE* fd = fopen(path, "r");
+	assert(fd != NULL);
 
 	bool state_comment = false;
 	bool state_string  = false;
