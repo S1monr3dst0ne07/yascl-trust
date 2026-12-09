@@ -1,6 +1,4 @@
 
-
-
 typedef struct 
 {
 	char*    name;
@@ -10,7 +8,6 @@ typedef struct
 da_anon_struct(global_const_entry_t)
 global_consts;
 
-
 void const_reg(char* name, uint64_t value)
 {
 	da_append(&global_consts, ((global_const_entry_t) {
@@ -18,7 +15,6 @@ void const_reg(char* name, uint64_t value)
 		.value = value,
 	}));
 }
-
 uint64_t const_read(char* name)
 {
 	for (int i = 0; i < global_consts.count; i++)
@@ -83,7 +79,6 @@ void scope_leave()
 	local = outer.items[--outer.count];
 }
 
-
 var_t* var_lookup(char* name)
 {
 	if (local == NULL) return NULL;
@@ -95,7 +90,6 @@ var_t* var_lookup(char* name)
 	}
 	return NULL;
 }
-
 void var_write(char* name, word_t value)
 {
 	var_t* v = var_lookup(name);
@@ -106,7 +100,6 @@ void var_write(char* name, word_t value)
 			.value = value,
 		}));
 }
-
 word_t var_read(char* name)
 {
 	var_t* v = var_lookup(name);
@@ -124,14 +117,10 @@ size_t lab_lookup(char* name)
 
 		ast_lab_t* lab = stmt->mesa;
 		if (strcmp(lab->name, name)) continue;
-
 		return i;
 	}
-
 	assert(false && "lab_lookup");
 }
-
-
 
 
 uint8_t* mem_core = NULL;
@@ -149,6 +138,4 @@ uint8_t* mem_sbrk(size_t words)
 	mem_brk += words;
 	return out;
 }
-
-
 

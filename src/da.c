@@ -1,5 +1,3 @@
-
-
 // tsoding-san!? w-what are you doing?
 // mmmphhH~ mmmpppffhh~ mmmm~
 #define da_append(xs, x)                                                             \
@@ -13,16 +11,9 @@
 		(xs)->items[(xs)->count++] = (x);                                            \
 	} while (0)
 
-
 #define da_anon_struct(type)  \
 	struct {                  \
 		type* items;          \
 		size_t count;         \
 		size_t capacity;      \
 	}
-
-
-
-
-
-

@@ -1,7 +1,6 @@
 
 ast_expr_t* parse_expr();
 
-
 ast_array_t* parse_array()
 {
 	mknode(ast_array_t);
@@ -133,7 +132,6 @@ ast_expr_t* parse_expr()
 
 	return node;
 }
-
 
 
 ast_put_t* parse_put()
@@ -295,8 +293,4 @@ ast_prog_t* parse_prog()
 
 	root = node;
 }
-
-
-
-
 
