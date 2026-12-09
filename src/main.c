@@ -1,5 +1,7 @@
 
-#define _GNU_SOURCE
+#define _GNU_SOURCE // for syscall
+#include <asm/unistd_64.h>
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>

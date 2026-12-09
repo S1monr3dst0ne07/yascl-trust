@@ -132,10 +132,12 @@ void mem_init(size_t size)
 	mem_brk  = mem_core;
 }
 
-uint8_t* mem_sbrk(size_t words)
+word_t mem_break(word_t addr)
 {
-	uint8_t* out = mem_brk;
-	mem_brk += words;
-	return out;
+	word_t word_mem_brk = (word_t)mem_brk;
+
+	if (addr == 0) return word_mem_brk;
+	mem_brk = (uint8_t*)addr;
+	return word_mem_brk;
 }
 

@@ -165,28 +165,22 @@ word_t eval_stmt(ast_stmt_t* stmt)
 void eval_block(ast_block_t* body)
 {
 	while (local->counter < body->stmts.count && !local->need_exit)
-	{
 		eval_stmt(body->stmts.items[local->counter++]);
-	}
 }
 
 word_t eval_syscall(word_t* p)
 {
+	// we need to intercept sys_brk
+	// to redirect it to mem_core
+	if (p[0] == __NR_brk)
+		return mem_break(p[1]);
+
 	printf("syscall: %d\n", p[0]);
-	return syscall(
-		p[0],
-		p[1],
-		p[2],
-		p[3],
-		p[4],
-		p[5],
-		p[6]
-	);
+	return syscall(p[0],p[1],p[2],p[3],p[4],p[5],p[6]);
 }
 
 word_t eval_call(char* name, word_t* params)
 {
-	printf("call: %s\n", name);
 	if (strcmp(name, "syscall") == 0) 
 		return eval_syscall(params);
 
