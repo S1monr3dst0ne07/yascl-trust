@@ -108,30 +108,21 @@ word_t var_read(char* name)
 
 
 
-uint8_t* mem_core;
-size_t   mem_size;
+uint8_t* mem_core = NULL;
+uint8_t* mem_brk  = NULL;
 
-void mem_grow(size_t by)
+void mem_init(size_t size)
 {
-	mem_size += by;
-	mem_core = realloc(mem_core, mem_size);
+	mem_core = malloc(size);
+	mem_brk  = mem_core;
 }
 
-word_t mem_read(word_t ptr)
+uint8_t* mem_sbrk(size_t words)
 {
-	if (ptr >= mem_size) 
-		mem_grow((ptr - mem_size) + 1);
-
-	return mem_core[ptr];
+	uint8_t* out = mem_brk;
+	mem_brk += words;
+	return out;
 }
-void mem_write(word_t ptr, word_t value)
-{
-	if (ptr >= mem_size) 
-		mem_grow((ptr - mem_size) + 1);
-
-	mem_core[ptr] = value;
-}
-
 
 
 

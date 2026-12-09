@@ -23,6 +23,28 @@ word_t load_meta(char* name)
 	return const_read(name);
 }
 
+word_t load_string(ast_leaf_t* node)
+{
+	if (node->ptr == 0)
+	{
+		char* string = (char*)node->value;
+		size_t len = strlen(node->value);
+		char* container = malloc(len << 3);
+		for (int i = 0; i < len; i++)
+			container[i << 3] = string[i];
+		node->ptr = (word_t)container;
+	}
+	return node->ptr;
+}
+word_t load_array(ast_array_t* node)
+{
+	size_t count = node->elems.count;
+	if (node->ptr == 0)
+		node->ptr = (word_t)malloc(count << 3);
+	for (int i = 0; i < count; i++)
+		((word_t*)node->ptr)[i] = load_expr(node->elems.items[i]);
+	return node->ptr;
+}
 
 word_t load_leaf(ast_leaf_t* node)
 {
@@ -31,8 +53,8 @@ word_t load_leaf(ast_leaf_t* node)
 		case LK_NUMBER : return (uint64_t)node->value;
 		case LK_CALL   : return load_call(node->value);
 		case LK_META   : return load_meta(node->value);
-		case LK_STRING : return (uint64_t)node->value;
-		case LK_ARRAY  : return (uint64_t)node->value;
+		case LK_STRING : return load_string(node);
+		case LK_ARRAY  : return load_array (node->value);
 		case LK_CHAR   : return (uint64_t)node->value;
 		case LK_SUBEXPR: return load_expr(node->value);
 	}
@@ -44,15 +66,15 @@ word_t load_expr(ast_expr_t* node)
 	if (node->op == EO_NONE)
 		return left;
 
-	word_t right = load_expr(node->right);
-	word_t ptr   = left + (right << 3);
+	word_t    right = load_expr(node->right);
+	uint64_t* ptr   = (uint64_t*)(left + (right << 3));
 
 	switch (node->op)
 	{
 		case EO_ADD        : return left +  right;
 		case EO_SUB        : return left -  right;
-		case EO_DOT        : return mem_read(ptr);
-		case EO_DOUBLE_DOT : return ptr;
+		case EO_DOT        : return (word_t) *ptr;
+		case EO_DOUBLE_DOT : return (word_t)  ptr;
 		case EO_EQUAL      : return left == right;
 		case EO_NOT_EQUAL  : return left != right;
 		case EO_LESSER     : return left <  right;
@@ -93,11 +115,11 @@ void store_expr(ast_expr_t* node, word_t value)
 
 	assert (node->op == EO_DOT);
 
-	word_t left  = load_leaf(node->left );
-	word_t right = load_expr(node->right);
-	word_t ptr   = left + (right << 3);
+	word_t    left  = load_leaf(node->left );
+	word_t    right = load_expr(node->right);
+	uint64_t* ptr   = (uint64_t*)(left + (right << 3));
 
-	mem_write(ptr, value);
+	*ptr = value;
 }
 
 ast_block_t* curr_block;
@@ -110,7 +132,12 @@ void eval_put(ast_put_t* node)
 }
 void eval_return(ast_put_t* node) { }
 void eval_jump  (ast_put_t* node) { }
-void eval_static(ast_put_t* node) { }
+void eval_static(ast_static_t* node)
+{
+	if (node->ptr == 0)
+		node->ptr = (word_t)malloc(load_expr(node->words));
+	store_expr(node->expr, node->ptr);
+}
 
 
 word_t eval_stmt(ast_stmt_t* stmt)

@@ -14,6 +14,7 @@ enum leaf_kind
 typedef struct
 {
 	void* value;
+	word_t ptr;
 	enum leaf_kind kind;
 } ast_leaf_t;
 
@@ -52,6 +53,7 @@ typedef struct ast_expr_s
 typedef struct
 {
 	da_anon_struct(ast_expr_t*) elems;
+	word_t ptr;
 } ast_array_t;
 
 typedef struct
@@ -63,6 +65,7 @@ typedef struct
 
 typedef struct
 {
+	word_t ptr;
 	ast_expr_t* words;
 	ast_expr_t* expr;
 } ast_static_t;
