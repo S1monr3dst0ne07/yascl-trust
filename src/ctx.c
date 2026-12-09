@@ -38,7 +38,7 @@ ast_fndef_t* fn_lookup(char* name)
 		if (strcmp(fn->name, name) == 0) return fn;
 	}
 
-	assert(false && "lookup_fn");
+	assert(false && "fn_lookup");
 }
 
 
@@ -50,25 +50,33 @@ typedef struct
 } var_t;
 typedef struct
 {
+	// local variables
 	da_anon_struct(var_t) vars;
 
 	// program counter
 	word_t counter;
 
+	// return flags
 	bool   need_exit;
 	word_t ret_value;
+
+	// block assocated with scope,
+	// needed for lab_lookup
+	ast_block_t* curr;
 } scope_t;
 
 da_anon_struct(scope_t*) outer;
 scope_t* local = NULL;
 
 
-void scope_enter()
+void scope_enter(ast_block_t* curr)
 {
 	da_append(&outer, local);
 
 	local = malloc(sizeof(scope_t));
 	memset(local, 0, sizeof(scope_t));
+
+	local->curr = curr;
 }
 void scope_leave()
 {
@@ -103,6 +111,24 @@ word_t var_read(char* name)
 {
 	var_t* v = var_lookup(name);
 	return v->value;
+}
+
+
+size_t lab_lookup(char* name)
+{
+	ast_block_t* body = local->curr;
+	for (int i = 0; i < body->stmts.count; i++)
+	{
+		ast_stmt_t* stmt = body->stmts.items[i];
+		if (stmt->kind != SK_LAB) continue;
+
+		ast_lab_t* lab = stmt->mesa;
+		if (strcmp(lab->name, name)) continue;
+
+		return i;
+	}
+
+	assert(false && "lab_lookup");
 }
 
 

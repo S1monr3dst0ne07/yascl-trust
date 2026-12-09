@@ -122,16 +122,25 @@ void store_expr(ast_expr_t* node, word_t value)
 	*ptr = value;
 }
 
-ast_block_t* curr_block;
-
-
 void eval_put(ast_put_t* node)
 {
 	word_t tmp = load_expr(node->src);
 	store_expr(node->dst, tmp);
 }
-void eval_return(ast_put_t* node) { }
-void eval_jump  (ast_put_t* node) { }
+void eval_return(ast_return_t* node)
+{
+	local->ret_value = load_expr(node->value);
+	local->need_exit = true;
+}
+void eval_jump(ast_jump_t* node)
+{
+	if (!node->target_acquired)
+		node->target_counter = lab_lookup(node->target);
+
+	if ((node->cond == NULL) || load_expr(node->cond))
+		local->counter = node->target_counter;
+	
+}
 void eval_static(ast_static_t* node)
 {
 	if (node->ptr == 0)
@@ -158,7 +167,6 @@ void eval_block(ast_block_t* body)
 	int counter = local->counter;
 	while (counter < body->stmts.count && !local->need_exit)
 	{
-		curr_block = body;
 		eval_stmt(body->stmts.items[counter++]);
 	}
 }
@@ -166,8 +174,8 @@ void eval_block(ast_block_t* body)
 
 word_t eval_call(char* name, word_t* params)
 {
-	scope_enter();
 	ast_fndef_t* fn = fn_lookup(name);
+	scope_enter(fn->body);
 
 	// populate scope with parameter locals
 	for (int i = 0; i < fn->params.count; i++)

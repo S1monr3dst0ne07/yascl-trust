@@ -74,6 +74,9 @@ typedef struct
 {
 	char* target;
 	ast_expr_t* cond;
+
+	bool   target_acquired;
+	size_t target_counter;
 } ast_jump_t;
 
 typedef struct
