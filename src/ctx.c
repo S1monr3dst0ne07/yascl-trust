@@ -11,8 +11,7 @@ global_consts;
 void const_reg(char* name, uint64_t value)
 {
 	da_append(&global_consts, ((global_const_entry_t) {
-		.name  = name,
-		.value = value,
+		.name  = name, .value = value,
 	}));
 }
 uint64_t const_read(char* name)
@@ -22,7 +21,7 @@ uint64_t const_read(char* name)
 		global_const_entry_t* ent = &global_consts.items[i];
 		if (strcmp(name, ent->name) == 0) return ent->value;
 	}
-	assert(false && "lookup_const");
+	assert(false);
 }
 
 ast_fndef_t* fn_lookup(char* name)
@@ -32,9 +31,8 @@ ast_fndef_t* fn_lookup(char* name)
 		ast_fndef_t* fn = root->fns.items[i];
 		if (strcmp(fn->name, name) == 0) return fn;
 	}
-	assert(false && "fn_lookup");
+	assert(false);
 }
-
 
 
 typedef struct

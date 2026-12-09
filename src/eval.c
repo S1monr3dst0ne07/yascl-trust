@@ -111,7 +111,7 @@ void store_leaf(ast_leaf_t* node, word_t value)
 		return;
 	}
 
-	assert (node->kind == LK_META);
+	assert(node->kind == LK_META);
 	var_write(node->value, value);
 }
 
@@ -124,7 +124,7 @@ void store_expr(ast_expr_t* node, word_t value)
 		return;
 	}
 
-	assert (node->op == EO_DOT);
+	assert(node->op == EO_DOT);
 
 	word_t    left  = load_leaf(node->left );
 	word_t    right = load_expr(node->right);

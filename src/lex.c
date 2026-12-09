@@ -8,44 +8,19 @@ da_anon_struct(char*) lex_paths;
 da_anon_struct(char*) lex_tokens;
 size_t lex_index = 0;
 
-enum ct
+enum ct { CT_NONE, CT_IDEN, CT_PAR, CT_EOS, CT_DQ, CT_SQ, CT_FMT, CT_SYM } 
+lex_get(char c)
 {
-	CT_NONE,
-	CT_IDEN,
-	CT_PAR,
-	CT_EOS,
-	CT_DQ,
-	CT_SQ,
-	CT_FMT,
-	CT_SYM,
-} lex_get(char c)
-{
-	if (isdigit(c) || isalpha(c))
-		return CT_IDEN;
-
+	if (isdigit(c) || isalpha(c)) return CT_IDEN;
 	switch (c)
 	{
-		case '_': 
-		case ':': 
-			return CT_IDEN;
-		case '{':
-		case '}':
-		case '(':
-		case ')':
-		case '[':
-		case ']':
-			return CT_PAR;
-		case ';':
-			return CT_EOS;
-		case 34: return CT_DQ;
-		case 39: return CT_SQ;
-		case ' ':
-		case '\n':
-		case '\t':
-		case '\0':
-			return CT_FMT;
-		default:
-			return CT_SYM;
+		case  '_': case ':':                                         return CT_IDEN;
+		case  '{': case '}': case '(': case ')': case '[': case ']': return CT_PAR;
+		case  ';':                                                   return CT_EOS;
+		case  '"':                                                   return CT_DQ;
+		case '\'':                                                   return CT_SQ;
+		case  ' ': case '\n': case '\t': case '\0':                  return CT_FMT;
+		default  :                                                   return CT_SYM;
 	}
 }
 
@@ -111,7 +86,7 @@ char* lex_pop () { return lex_tokens.items[lex_index++]; }
 char* lex_peek() { return lex_tokens.items[lex_index];   }
 void  lex_expect(char* ref)
 {
-	assert(strcmp(ref, lex_pop()) == 0 && "lex_expect");
+	assert(strcmp(ref, lex_pop()) == 0);
 }
 
 
